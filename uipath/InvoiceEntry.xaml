@@ -1,0 +1,116 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="InvoiceEntry" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:mva="clr-namespace:Microsoft.VisualBasic.Activities;assembly=System.Activities" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=mscorlib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_InvoiceData" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+    <x:Property Name="in_InvoiceFilePath" Type="InArgument(x:String)" />
+    <x:Property Name="out_TransactionID" Type="OutArgument(x:String)" />
+    <x:Property Name="out_Success" Type="OutArgument(x:Boolean)" />
+  </x:Members>
+  <sap2010:WorkflowViewState.IdRef>InvoiceEntry_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <scg:List x:TypeArguments="x:String" Capacity="22">
+      <x:String>System.Activities</x:String>
+      <x:String>System.Activities.Statements</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>Microsoft.VisualBasic.Activities</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </scg:List>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <scg:List x:TypeArguments="AssemblyReference" Capacity="22">
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>mscorlib</AssemblyReference>
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+    </scg:List>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="ERP Invoice Entry RPA Flow" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <ui:LogMessage Message="[&quot;RPA: Starting ERP Invoice Entry Workflow...&quot;]" Level="Info" />
+    <TryCatch DisplayName="Try Invoice Entry" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+      <TryCatch.Try>
+        <Sequence DisplayName="Action Container">
+          <!-- ERP Login -->
+          <ui:CallWorkflowFile ContinueOnError="{x:Null}" DisplayName="Invoke Login Workflow" WorkflowFileName="ERP_Login.xaml" />
+          
+          <!-- Navigate to invoice screen -->
+          <ui:Click AlterIfDisabled="{x:Null}" DelayBefore="{x:Null}" DelayMS="{x:Null}" SendWindowMessages="{x:Null}" SimulateClick="{x:Null}" ClickType="CLICK_SINGLE" DisplayName="Click Invoice Entry Menu" KeyModifiers="None" MouseButton="BTN_LEFT">
+            <ui:Click.CursorPosition>
+              <ui:CursorPosition Position="Center" />
+            </ui:Click.CursorPosition>
+            <ui:Click.Target>
+              <ui:Target ClippingRegion="{x:Null}" Element="{x:Null}" Id="menu_invoice" Selector="&lt;html app='chrome.exe' title='ERP System' /&gt;&lt;webctrl id='menu_invoice_entry' tag='A' /&gt;" WaitForReady="COMPLETE" />
+            </ui:Click.Target>
+          </ui:Click>
+
+          <!-- Type invoice information -->
+          <ui:TypeInto AlterIfDisabled="{x:Null}" ClickBeforeTyping="{x:Null}" DelayBefore="{x:Null}" DelayBetweenKeys="{x:Null}" DelayMS="{x:Null}" EmptyField="True" SendWindowMessages="{x:Null}" SimulateType="True" DisplayName="Type Vendor Name" Text="[in_InvoiceData(&quot;vendor_name&quot;).ToString]">
+            <ui:TypeInto.Target>
+              <ui:Target ClippingRegion="{x:Null}" Element="{x:Null}" Id="txt_vendor" Selector="&lt;html app='chrome.exe' title='ERP System' /&gt;&lt;webctrl id='vendor_input' tag='INPUT' /&gt;" />
+            </ui:TypeInto.Target>
+          </ui:TypeInto>
+
+          <ui:TypeInto AlterIfDisabled="{x:Null}" ClickBeforeTyping="{x:Null}" DelayBefore="{x:Null}" DelayBetweenKeys="{x:Null}" DelayMS="{x:Null}" EmptyField="True" SendWindowMessages="{x:Null}" SimulateType="True" DisplayName="Type Invoice Number" Text="[in_InvoiceData(&quot;invoice_number&quot;).ToString]">
+            <ui:TypeInto.Target>
+              <ui:Target ClippingRegion="{x:Null}" Element="{x:Null}" Id="txt_inv_no" Selector="&lt;html app='chrome.exe' title='ERP System' /&gt;&lt;webctrl id='inv_number_input' tag='INPUT' /&gt;" />
+            </ui:TypeInto.Target>
+          </ui:TypeInto>
+
+          <ui:TypeInto AlterIfDisabled="{x:Null}" ClickBeforeTyping="{x:Null}" DelayBefore="{x:Null}" DelayBetweenKeys="{x:Null}" DelayMS="{x:Null}" EmptyField="True" SendWindowMessages="{x:Null}" SimulateType="True" DisplayName="Type Invoice Date" Text="[in_InvoiceData(&quot;invoice_date&quot;).ToString]">
+            <ui:TypeInto.Target>
+              <ui:Target ClippingRegion="{x:Null}" Element="{x:Null}" Id="txt_date" Selector="&lt;html app='chrome.exe' title='ERP System' /&gt;&lt;webctrl id='inv_date_input' tag='INPUT' /&gt;" />
+            </ui:TypeInto.Target>
+          </ui:TypeInto>
+
+          <ui:TypeInto AlterIfDisabled="{x:Null}" ClickBeforeTyping="{x:Null}" DelayBefore="{x:Null}" DelayBetweenKeys="{x:Null}" DelayMS="{x:Null}" EmptyField="True" SendWindowMessages="{x:Null}" SimulateType="True" DisplayName="Type Amount" Text="[in_InvoiceData(&quot;total_amount&quot;).ToString]">
+            <ui:TypeInto.Target>
+              <ui:Target ClippingRegion="{x:Null}" Element="{x:Null}" Id="txt_amount" Selector="&lt;html app='chrome.exe' title='ERP System' /&gt;&lt;webctrl id='amount_input' tag='INPUT' /&gt;" />
+            </ui:TypeInto.Target>
+          </ui:TypeInto>
+
+          <!-- Save entry -->
+          <ui:Click AlterIfDisabled="{x:Null}" DelayBefore="{x:Null}" DelayMS="{x:Null}" SendWindowMessages="{x:Null}" SimulateClick="True" ClickType="CLICK_SINGLE" DisplayName="Click Save Button">
+            <ui:Click.Target>
+              <ui:Target ClippingRegion="{x:Null}" Element="{x:Null}" Id="btn_save" Selector="&lt;html app='chrome.exe' title='ERP System' /&gt;&lt;webctrl id='btn_save_invoice' tag='BUTTON' /&gt;" />
+            </ui:Click.Target>
+          </ui:Click>
+
+          <!-- Get transaction confirmation number -->
+          <ui:GetValue ContinueOnError="{x:Null}" DisplayName="Get Transaction ID" Value="[out_TransactionID]">
+            <ui:GetValue.Target>
+              <ui:Target ClippingRegion="{x:Null}" Element="{x:Null}" Id="val_txn" Selector="&lt;html app='chrome.exe' title='ERP System' /&gt;&lt;webctrl id='erp_transaction_id' tag='SPAN' /&gt;" />
+            </ui:GetValue.Target>
+          </ui:GetValue>
+
+          <Assign DisplayName="Set Success" Value="[True]" />
+        </Sequence>
+      </TryCatch.Try>
+      <TryCatch.Catches>
+        <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch`1_1">
+          <ActivityAction x:TypeArguments="s:Exception">
+            <ActivityAction.Argument>
+              <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
+            </ActivityAction.Argument>
+            <Sequence DisplayName="Handle Exception">
+              <!-- Capture screenshot -->
+              <ui:TakeScreenshot WaitBefore="{x:Null}" DisplayName="Capture Error Screen" Screenshot="[screenshot_img]">
+                <ui:TakeScreenshot.Target>
+                  <ui:Target ClippingRegion="{x:Null}" Element="{x:Null}" Selector="{x:Null}" Id="full_screen" />
+                </ui:TakeScreenshot.Target>
+              </ui:TakeScreenshot>
+              <ui:SaveImage DisplayName="Save Screenshot" Image="[screenshot_img]" FileName="[&quot;backend/exceptions/rpa_error_&quot; + in_InvoiceData(&quot;invoice_number&quot;).ToString + &quot;.png&quot;]" />
+              
+              <!-- Move document to exception folder -->
+              <ui:MoveFile ContinueOnError="{x:Null}" DisplayName="Move Invoice PDF" Path="[in_InvoiceFilePath]" Destination="backend/exceptions/" />
+              
+              <!-- Log error and set failure outputs -->
+              <ui:LogMessage Message="[&quot;RPA: ERP entry failed: &quot; + exception.Message]" Level="Error" />
+              <Assign DisplayName="Set Success False" Value="[False]" />
+              <Assign DisplayName="Set Empty Transaction" Value="[String.Empty]" />
+            </Sequence>
+          </ActivityAction>
+        </Catch>
+      </TryCatch.Catches>
+    </TryCatch>
+  </Sequence>
+</Activity>

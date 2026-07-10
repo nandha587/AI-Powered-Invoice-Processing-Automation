@@ -1,0 +1,67 @@
+version: "3.8"
+
+services:
+  # Database Service (PostgreSQL)
+  db:
+    image: postgres:15-alpine
+    container_name: invoice_postgres
+    restart: always
+    environment:
+      POSTGRES_DB: invoice_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # Cache / Queue Broker Service (Redis)
+  redis:
+    image: redis:7-alpine
+    container_name: invoice_redis
+    restart: always
+    ports:
+      - "6379:6379"
+
+  # Backend Service (FastAPI)
+  backend:
+    build:
+      context: ../
+      dockerfile: docker/backend.Dockerfile
+    container_name: invoice_backend
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgrespassword@db:5432/invoice_db
+      - OPENAI_API_KEY=mock-or-placeholder-key
+      - LLM_MODEL=gpt-4o
+      - JWT_SECRET=antigravity_super_secret_jwt_key_987654321
+      - MONITORED_DIR=/app/backend/uploads
+      - EXCEPTIONS_DIR=/app/backend/exceptions
+      - LOGS_DIR=/app/backend/logs
+    volumes:
+      - backend_uploads:/app/backend/uploads
+      - backend_exceptions:/app/backend/exceptions
+      - backend_logs:/app/backend/logs
+    depends_on:
+      - db
+      - redis
+
+  # Frontend Service (React + Nginx)
+  frontend:
+    build:
+      context: ../
+      dockerfile: docker/frontend.Dockerfile
+    container_name: invoice_frontend
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  backend_uploads:
+  backend_exceptions:
+  backend_logs:

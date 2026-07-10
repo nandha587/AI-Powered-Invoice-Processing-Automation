@@ -1,0 +1,38 @@
+# Virtual Environment
+.venv/
+venv/
+ENV/
+
+# Python Cache & Compiled Files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local Database
+*.db
+*.sqlite
+
+# Application Monitored Directories (preserve .gitkeep)
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/exceptions/*
+!backend/exceptions/.gitkeep
+backend/logs/*
+!backend/logs/.gitkeep
+
+# Environment Config
+.env
+
+# Node Dependencies & Build Files
+node_modules/
+dist/
+build/
+.eslintcache
+
+# OS Files
+.DS_Store
+Thumbs.db
